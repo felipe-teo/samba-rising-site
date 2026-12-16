@@ -4,24 +4,541 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Samba Rising: Merge &amp; Football</title>
+<!-- 16/12/2026: a descricao era pt + en na mesma frase e o JS trocava so o
+     lang do <html>; buscador com navegador em ingles lia lang="en" com texto em
+     portugues. Agora o JS troca a descricao junto (data-en) e as duas versoes
+     sao declaradas em hreflang. -->
+<meta name="description" content="Você herdou o Aurora FC, o clube do seu pai. Combine, reconstrua e leve o time do campinho da várzea à Libertadores." data-en="You inherited Aurora FC, your father's club. Merge, rebuild and take the team from the dirt pitch to the Libertadores.">
+<link rel="alternate" hreflang="pt-BR" href="https://felipe-teo.github.io/samba-rising-site/?lang=pt">
+<link rel="alternate" hreflang="en" href="https://felipe-teo.github.io/samba-rising-site/?lang=en">
+<link rel="alternate" hreflang="x-default" href="https://felipe-teo.github.io/samba-rising-site/">
+<meta property="og:title" content="Samba Rising: Merge &amp; Football">
+<meta property="og:description" content="Do campinho da várzea à Libertadores. Reconstrua o clube do seu pai.">
+<meta property="og:image" content="https://felipe-teo.github.io/samba-rising-site/img/og.jpg">
+<meta name="apple-itunes-app" content="app-id=6794008299">
+<meta name="theme-color" content="#0b2014">
+<link rel="icon" href="./img/icon.jpg">
+<link rel="preload" as="image" href="./img/beat-08.webp" fetchpriority="high">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800&family=Playfair+Display:ital,wght@1,800;1,900&display=swap" rel="stylesheet">
 <style>
-  :root { color-scheme: light dark; }
-  body { max-width: 34rem; margin: 0 auto; padding: 4rem 1.25rem;
-         font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-  h1 { font-size: 1.7rem; margin-bottom: .4rem; }
-  p { opacity: .85; }
-  a { display: inline-block; margin-right: 1.2rem; margin-top: .6rem; }
+  /* Direcao: cartaz de cinema. A arte da abertura do jogo carrega a pagina;
+     a serifada italica e a mesma voz da cena final da intro.
+     05/12/2026: paleta trocada de marrom-noite + ambar para verde de campo +
+     amarelo da camisa do Aurora. A anterior era quase identica a do site da
+     3B.X (#17100B / #FFB547), medido no navegador. */
+  :root {
+    --night: #0b2014;
+    --night-2: #123020;
+    --grena: #5a1524;
+    --gold: #ffdd3c;
+    --cream: #f4f1e4;
+    --field: #3f6633;
+    --field-light: #4c7a3d;
+    --ink: #2a1418;
+    --muted: rgb(244 241 228 / .72);
+
+    --font-display: "Playfair Display", "Times New Roman", serif;
+    --font-body: Nunito, system-ui, -apple-system, "Segoe UI", sans-serif;
+
+    --text-hero: clamp(2.1rem, 1rem + 4.8vw, 4.6rem); /* 16/12: titulo ficou mais longo, corpo menor para o selo caber na primeira dobra */
+    --text-h2: clamp(2rem, 1.2rem + 3.2vw, 3.6rem);
+    --text-base: clamp(1rem, 0.95rem + 0.3vw, 1.15rem);
+
+    --gutter: clamp(1.1rem, 4vw, 3.5rem);
+    --space-section: clamp(4rem, 2rem + 8vw, 9rem);
+    --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+  body {
+    margin: 0; background: var(--night); color: var(--cream);
+    font: 500 var(--text-base)/1.6 var(--font-body);
+  }
+  img, video { display: block; max-width: 100%; height: auto; }
+  a { color: inherit; }
+  h1, h2, h3, p, figure, blockquote { margin: 0; }
+  :focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; border-radius: 6px; }
+
+  html[lang="pt-BR"] [lang="en"], html[lang="en"] [lang="pt-BR"] { display: none !important; }
+
+  .wrap { max-width: 76rem; margin: 0 auto; padding-inline: var(--gutter); }
+  .eyebrow {
+    font-weight: 800; font-size: .8rem; letter-spacing: .2em; text-transform: uppercase; color: var(--gold);
+  }
+  h2 {
+    font: italic 900 var(--text-h2)/1.02 var(--font-display); letter-spacing: -.015em;
+    margin-top: .7rem; text-wrap: balance;
+  }
+  .lead { max-width: 34rem; margin-top: 1.2rem; color: var(--muted); }
+
+  /* ---------- barra ---------- */
+  .bar {
+    position: absolute; inset: 0 0 auto 0; z-index: 5;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1.1rem var(--gutter);
+  }
+  .brand { display: flex; align-items: center; gap: .75rem; font-weight: 800; text-decoration: none; }
+  .brand img { width: 42px; height: 42px; border-radius: 10px; }
+  .lang-toggle {
+    font: 800 .78rem/1 var(--font-body); letter-spacing: .14em; text-transform: uppercase;
+    color: var(--cream); background: rgb(11 32 20 / .45); backdrop-filter: blur(8px);
+    border: 1px solid rgb(244 241 228 / .4); border-radius: 999px; padding: .6rem 1rem; cursor: pointer;
+    transition: background-color 150ms, color 150ms;
+  }
+  .lang-toggle:hover { background: var(--cream); color: var(--night); }
+
+  /* ---------- hero ---------- */
+  .hero { position: relative; overflow: hidden; isolation: isolate; }
+  .hero-art { position: absolute; inset: 0 0 auto 0; height: 68svh; z-index: -1; }
+  .hero-art img {
+    width: 100%; height: 100%; object-fit: cover; object-position: 50% 35%;
+    -webkit-mask-image: linear-gradient(180deg, #000 45%, transparent 100%);
+            mask-image: linear-gradient(180deg, #000 45%, transparent 100%);
+    animation: drift 24s ease-in-out infinite alternate;
+  }
+  @keyframes drift { from { transform: scale(1.02); } to { transform: scale(1.1) translateY(-1.5%); } }
+  .hero-copy { padding-block: 44svh clamp(3rem, 8vw, 5rem); }
+  .hero h1 {
+    font: italic 900 var(--text-hero)/.98 var(--font-display); letter-spacing: -.02em;
+    margin-top: .9rem; text-wrap: balance; text-shadow: 0 2px 30px rgb(11 32 20 / .7);
+  }
+  .hero h1 em { color: var(--gold); }
+  .hero .lead { font-size: 1.08em; }
+  .cta-row { display: flex; flex-wrap: wrap; gap: .8rem; margin-top: 2rem; }
+  .btn {
+    display: inline-flex; flex-direction: column; justify-content: center;
+    min-height: 3.7rem; padding: .65rem 1.6rem; border-radius: 999px;
+    font-weight: 800; font-size: 1.08rem; line-height: 1.15; text-decoration: none;
+    transition: transform 200ms var(--ease-out), background-color 200ms, color 200ms;
+  }
+  .btn small { font-weight: 700; font-size: .68rem; letter-spacing: .14em; text-transform: uppercase; opacity: .75; }
+  .btn-gold { background: var(--gold); color: var(--night); box-shadow: 0 10px 30px rgb(255 221 60 / .25); }
+  .btn:hover { transform: translateY(-3px); }
+  .btn:active { transform: translateY(0); }
+  /* Selo oficial da Apple (16/12/2026), arte baixada de
+     toolbox.marketingtools.apple.com. Regras lidas em
+     developer.apple.com/app-store/marketing/guidelines: altura minima 40 px,
+     area livre de 1/4 da altura, nao modificar nem animar, UM selo por layout.
+     Por isso o fechamento usa botao proprio com outro texto. */
+  .badge { display: inline-block; padding: .85rem; margin: -.85rem; border-radius: 12px; }
+  .badge img { height: 3.4rem; width: auto; }
+  .meta a { color: var(--cream); }
+  .android-line { margin-top: 1.6rem; font-size: .92rem; color: var(--muted); max-width: 34rem; }
+  .android-line a { font-weight: 800; color: var(--gold); overflow-wrap: anywhere; }
+  .meta { margin-top: 1.4rem; font-size: .88rem; color: var(--muted); }
+  .hero-phone, .hero-ball { display: none; }
+
+  .phone {
+    border: 8px solid #0d0607; border-radius: 2.2rem; overflow: hidden; background: #0d0607;
+    box-shadow: 0 40px 80px rgb(0 0 0 / .55), 0 0 0 1px rgb(244 241 228 / .12);
+  }
+
+  /* ---------- historia: tira de filme ---------- */
+  .story { padding-block: var(--space-section) 0; }
+  .story-head { display: grid; gap: 1.5rem; align-items: end; }
+  .play {
+    justify-self: start; display: inline-flex; align-items: center; gap: .8rem;
+    font: 800 1rem/1 var(--font-body); color: var(--cream); background: none; border: 0; cursor: pointer; padding: .4rem 0;
+  }
+  .play i {
+    width: 3.2rem; height: 3.2rem; border-radius: 50%; border: 1px solid var(--gold);
+    display: grid; place-items: center; transition: background-color 200ms;
+  }
+  .play i::before { content: ""; border-left: .8rem solid var(--gold); border-block: .5rem solid transparent; margin-left: .2rem; transition: border-color 200ms; }
+  .play:hover i { background: var(--gold); }
+  .play:hover i::before { border-left-color: var(--night); }
+  .reel {
+    display: flex; gap: clamp(.8rem, 2vw, 1.4rem); margin-top: clamp(2rem, 5vw, 3.5rem);
+    padding: 0 var(--gutter) 1.5rem; overflow-x: auto; scroll-snap-type: x mandatory;
+    scrollbar-width: thin; scrollbar-color: var(--grena) transparent;
+  }
+  .frame {
+    position: relative; flex: 0 0 min(72vw, 19rem); aspect-ratio: 9 / 16; scroll-snap-align: center;
+    border-radius: 1.2rem; overflow: hidden; background: var(--night-2);
+  }
+  .frame:nth-child(even) { margin-top: 2.5rem; }
+  .frame img { width: 100%; height: 100%; object-fit: cover; transition: transform 900ms var(--ease-out); }
+  .frame:hover img { transform: scale(1.05); }
+  .frame figcaption {
+    position: absolute; inset: auto 0 0 0; padding: 4.5rem 1.1rem 1.2rem;
+    background: linear-gradient(180deg, transparent, rgb(11 32 20 / .92) 55%);
+    font-size: .98rem; line-height: 1.4;
+  }
+  .who {
+    display: inline-block; margin-bottom: .5rem; padding: .2rem .65rem; border-radius: 999px;
+    font-weight: 800; font-size: .7rem; letter-spacing: .1em; text-transform: uppercase;
+    background: var(--grena); color: var(--cream);
+  }
+  .who.you { background: var(--gold); color: var(--night); }
+
+  /* ---------- merge: papel claro, escada de bolas ---------- */
+  .merge { background: repeating-linear-gradient(90deg, transparent 0 7rem, rgb(255 255 255 / .05) 7rem 14rem), radial-gradient(120% 100% at 30% 0%, var(--field-light), var(--field)); color: var(--cream); padding-block: var(--space-section); margin-top: var(--space-section); position: relative; overflow: hidden; }
+  .merge .lead { color: rgb(244 241 228 / .85); }
+  .merge-grid { display: grid; gap: 3rem; align-items: center; }
+  .merge-grid > * { min-width: 0; } /* sem isto a escada de bolas alarga a coluna no celular */
+  .ladder {
+    display: flex; align-items: flex-end; gap: clamp(.2rem, 1vw, .8rem); margin-top: 2.5rem; padding-bottom: .5rem;
+    overflow-x: auto; scrollbar-width: none;
+  }
+  .ladder img { flex: 0 0 auto; width: calc(2.4rem + var(--t) * .28rem); filter: drop-shadow(0 6px 6px rgb(0 0 0 / .35)); transition: transform 250ms var(--ease-out); }
+  .ladder img:hover { transform: translateY(-8px) rotate(-8deg); }
+  .ladder-note { display: flex; justify-content: space-between; gap: 1rem; margin-top: .6rem; font-size: .85rem; font-weight: 700; color: var(--gold); max-width: 34rem; }
+  .merge .phone { width: min(74%, 19rem); margin-inline: auto; transform: rotate(3deg); }
+  .merge .phone video { width: 100%; }
+
+  /* ---------- elenco ---------- */
+  .cast { padding-block: var(--space-section); }
+  .cast-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(.6rem, 1.6vw, 1.2rem); margin-top: clamp(2rem, 5vw, 3.5rem); }
+  .npc { position: relative; border-radius: 1rem; overflow: hidden; aspect-ratio: 1; background: var(--night-2); }
+  .npc img { width: 100%; height: 100%; object-fit: cover; transition: transform 500ms var(--ease-out); }
+  .npc:hover img { transform: scale(1.08); }
+  .npc figcaption {
+    position: absolute; inset: auto 0 0 0; padding: 2rem .7rem .6rem; font-size: .8rem; line-height: 1.25;
+    background: linear-gradient(180deg, transparent, rgb(11 32 20 / .9));
+  }
+  .npc b { display: block; font-size: .92rem; }
+  .npc span { color: var(--gold); }
+
+  /* ---------- jornada: antes e depois ---------- */
+  .journey { padding-bottom: var(--space-section); }
+  .ba { position: relative; display: grid; gap: 1rem; margin-top: clamp(2rem, 5vw, 3.5rem); }
+  .ba figure { position: relative; border-radius: 1.2rem; overflow: hidden; }
+  .ba img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+  .ba figcaption {
+    position: absolute; left: 1rem; top: 1rem; padding: .35rem .8rem; border-radius: 999px;
+    font-weight: 800; font-size: .72rem; letter-spacing: .14em; text-transform: uppercase;
+    background: rgb(11 32 20 / .7); backdrop-filter: blur(6px);
+  }
+  .ba figure:last-child figcaption { background: var(--gold); color: var(--night); }
+
+  /* ---------- fechamento ---------- */
+  .close { background: linear-gradient(180deg, var(--grena), #3a0c17); padding-block: var(--space-section); }
+  .close .trophy { width: 7rem; margin-bottom: 1rem; filter: drop-shadow(0 14px 18px rgb(0 0 0 / .4)); }
+
+  footer { padding-block: 2rem; font-size: .9rem; color: var(--muted); }
+  footer .wrap { display: flex; flex-wrap: wrap; gap: .5rem 1.6rem; }
+  footer p { margin-right: auto; }
+
+  /* ---------- video ---------- */
+  dialog { padding: 0; border: 0; background: transparent; max-width: none; max-height: none; }
+  dialog::backdrop { background: rgb(4 14 8 / .92); }
+  dialog video { height: min(88svh, 960px); width: auto; border-radius: 1.2rem; }
+  .x {
+    position: absolute; right: .6rem; top: .6rem; width: 2.6rem; height: 2.6rem; border-radius: 50%; border: 0; cursor: pointer;
+    font: 800 1.1rem/1 var(--font-body); color: var(--cream); background: rgb(11 32 20 / .7);
+  }
+
+  /* Entrada ao rolar: so onde o navegador suporta, sem JS. */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .rise { animation: rise linear both; animation-timeline: view(); animation-range: entry 0% entry 45%; }
+      @keyframes rise { from { opacity: 0; transform: translateY(2.5rem); } }
+    }
+  }
+
+  @media (min-width: 40rem) {
+    .cast-grid { grid-template-columns: repeat(4, 1fr); }
+    .ba { grid-template-columns: 1fr 1fr; gap: 0; }
+    .ba figure:first-child { transform: rotate(-2deg) translateX(3%); }
+    .ba figure:last-child { transform: rotate(1.5deg) translate(-3%, 12%); box-shadow: 0 30px 60px rgb(0 0 0 / .5); }
+    .journey { padding-bottom: calc(var(--space-section) + 3rem); }
+  }
+  @media (min-width: 60rem) {
+    :root { --text-hero: clamp(2.6rem, 1rem + 2.9vw, 3.9rem); }
+    .hero { min-height: min(100svh, 58rem); display: grid; align-items: center; }
+    .hero-art { inset: 0 0 0 auto; width: 54%; height: auto; }
+    .hero-art img {
+      object-position: 50% 50%;
+      -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 42%), linear-gradient(180deg, #000 80%, transparent);
+              mask-image: linear-gradient(90deg, transparent 0%, #000 42%), linear-gradient(180deg, #000 80%, transparent);
+      -webkit-mask-composite: source-in; mask-composite: intersect;
+    }
+    .hero-copy { padding-block: 8rem 5rem; max-width: 46%; }
+    .hero-phone {
+      display: block; position: absolute; left: 51%; bottom: -5rem; width: clamp(13rem, 19vw, 17rem);
+      transform: rotate(-6deg); animation: enter 900ms var(--ease-out) 150ms both;
+    }
+    .hero-ball {
+      display: block; position: absolute; left: calc(51% + clamp(10rem, 15vw, 14rem)); bottom: 21rem; width: 6.5rem;
+      filter: drop-shadow(0 16px 20px rgb(0 0 0 / .5)); animation: bob 5s ease-in-out infinite alternate;
+    }
+    @keyframes enter { from { opacity: 0; translate: 0 4rem; } }
+    @keyframes bob { from { translate: 0 0; rotate: -6deg; } to { translate: 0 -14px; rotate: 8deg; } }
+    .story-head { grid-template-columns: 1fr auto; }
+    .play { justify-self: end; }
+    .frame { flex-basis: 17.5rem; }
+    .merge-grid { grid-template-columns: 1.2fr .8fr; }
+    .cast-grid { grid-template-columns: repeat(6, 1fr); }
+    .npc:nth-child(even) { transform: translateY(1.6rem); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+    html { scroll-behavior: auto; }
+  }
 </style>
 </head>
 <body>
-<h1>Samba Rising: Merge &amp; Football</h1>
-<p>Um jogo de merge de futebol de várzea brasileiro, feito por um desenvolvedor
-independente.</p>
-<p>A game about Brazilian neighbourhood football, made by an independent developer.</p>
-<p>
-  <a href="./privacy.html">Política de Privacidade / Privacy Policy</a>
-  <a href="./terms.html">Termos de Uso / Terms of Use</a>
-</p>
-<p>felipe.teo087@gmail.com</p>
+
+<header class="hero">
+  <nav class="bar" aria-label="Samba Rising">
+    <a class="brand" href="./"><img src="./img/icon.jpg" alt="" width="42" height="42"><span>Samba Rising</span></a>
+    <button class="lang-toggle" type="button" id="lang-toggle"><span lang="pt-BR">English</span><span lang="en">Português</span></button>
+  </nav>
+
+  <div class="hero-art" aria-hidden="true">
+    <img src="./img/beat-08.webp" width="720" height="1280" alt="" fetchpriority="high">
+  </div>
+
+  <div class="wrap">
+    <div class="hero-copy">
+      <p class="eyebrow"><span lang="pt-BR">Aurora FC · desde 1987</span><span lang="en">Aurora FC · since 1987</span></p>
+      <!-- 16/12/2026: o gancho subiu para o topo. O titulo anterior ("Do
+           campinho da varzea a Libertadores") descrevia o trajeto; esta frase
+           era o h2 da segunda dobra e e a que da vontade de saber o resto. -->
+      <h1 lang="pt-BR">Seu pai fundou o clube com quatro amigos e uma <em>bola quase furada</em></h1>
+      <h1 lang="en">Your father founded the club with four friends and a <em>nearly flat ball</em></h1>
+      <p class="lead" lang="pt-BR">Agora o clube é seu. Está endividado e o CT, largado há três anos. Combine, reconstrua e leve o Aurora do campinho da várzea à Libertadores.</p>
+      <p class="lead" lang="en">Now the club is yours. It is in debt and the training ground has sat empty for three years. Merge, rebuild and take Aurora from the dirt pitch to the Libertadores.</p>
+
+      <div class="cta-row">
+        <a class="badge" href="https://apps.apple.com/app/id6794008299" rel="noopener" data-track="hero">
+          <img lang="pt-BR" src="./img/appstore-pt.svg" width="120" height="40" alt="Baixar na App Store">
+          <img lang="en" src="./img/appstore-en.svg" width="120" height="40" alt="Download on the App Store">
+        </a>
+      </div>
+      <p class="meta" lang="pt-BR">Jogo de merge em português e inglês, feito por um desenvolvedor independente. <a href="#android">Android: em teste fechado</a>.</p>
+      <p class="meta" lang="en">A merge game in Portuguese and English, made by an independent developer. <a href="#android">Android: in closed testing</a>.</p>
+    </div>
+  </div>
+
+  <div class="phone hero-phone" aria-hidden="true">
+    <img lang="pt-BR" src="./img/board-pt.webp" width="600" height="1304" alt="">
+    <img lang="en" src="./img/board-en.webp" width="600" height="1304" alt="">
+  </div>
+  <img class="hero-ball" src="./img/ball-10.webp" width="220" height="220" alt="" aria-hidden="true">
+</header>
+
+<main>
+  <section class="story" aria-labelledby="story-h">
+    <div class="wrap story-head">
+      <div class="rise">
+        <p class="eyebrow"><span lang="pt-BR">A história</span><span lang="en">The story</span></p>
+        <h2 id="story-h"><span lang="pt-BR">Ele deixou o clube pra você</span><span lang="en">He left the club to you</span></h2>
+      </div>
+      <button class="play" type="button" id="play">
+        <i aria-hidden="true"></i>
+        <span lang="pt-BR">Assistir à abertura · 30 s</span><span lang="en">Watch the opening · 30 s</span>
+      </button>
+    </div>
+
+    <div class="reel" tabindex="0" aria-label="Cenas da abertura / Opening scenes">
+      <figure class="frame">
+        <img src="./img/beat-01.webp" width="720" height="1280" loading="lazy" alt="Time de várzea comemora com a taça em 1987">
+        <figcaption><span class="who">1987</span><br>
+          <span lang="pt-BR">Era 87. Aurora FC. Fundado pelo seu pai João, com quatro amigos e uma bola quase furada.</span>
+          <span lang="en">It was '87. Aurora FC. Founded by your father João, with four friends and a ball that was nearly flat.</span></figcaption>
+      </figure>
+      <figure class="frame">
+        <img src="./img/beat-03.webp" width="720" height="1280" loading="lazy" alt="Advogado entrega um molho de chaves sobre a mesa">
+        <figcaption><span class="who">Getúlio</span><br>
+          <span lang="pt-BR">Fui advogado do seu pai por 25 anos. Ele deixou o clube pra você.</span>
+          <span lang="en">I was your father's lawyer for 25 years. He left the club to you.</span></figcaption>
+      </figure>
+      <figure class="frame">
+        <img src="./img/beat-05.webp" width="720" height="1280" loading="lazy" alt="Centro de treinamento abandonado, tomado pelo mato">
+        <figcaption><span class="who">Getúlio</span><br>
+          <span lang="pt-BR">O CT está assim há 3 anos. Ninguém tocou. Ninguém quis.</span>
+          <span lang="en">The training ground has been like this for 3 years. No one touched it. No one wanted to.</span></figcaption>
+      </figure>
+      <figure class="frame">
+        <img src="./img/beat-06.webp" width="720" height="1280" loading="lazy" alt="Pai e filho rindo no campinho">
+        <figcaption><span class="who you"><span lang="pt-BR">Você</span><span lang="en">You</span></span><br>
+          <span lang="pt-BR">Meu pai me colocou nesse campinho antes de saber andar.</span>
+          <span lang="en">My father put me on this dirt pitch before I could even walk.</span></figcaption>
+      </figure>
+      <figure class="frame">
+        <img src="./img/beat-07.webp" width="720" height="1280" loading="lazy" alt="Camisa 10 pendurada no vestiário antigo">
+        <figcaption><span class="who">Getúlio</span><br>
+          <span lang="pt-BR">A camisa 10 dele ainda está ali. Você é o único que pode reerguer isso.</span>
+          <span lang="en">His number 10 shirt is still hanging there. You're the only one who can rebuild this.</span></figcaption>
+      </figure>
+      <figure class="frame">
+        <img src="./img/beat-08.webp" width="720" height="1280" loading="lazy" alt="Vista aérea do campo da cidade ao pôr do sol">
+        <figcaption><span class="who you"><span lang="pt-BR">Você</span><span lang="en">You</span></span><br>
+          <span lang="pt-BR">Do campinho da várzea à Libertadores. Vou reconstruir o clube do meu pai.</span>
+          <span lang="en">From the dirt pitch to the Libertadores. I'm going to rebuild my father's club.</span></figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="merge" aria-labelledby="merge-h">
+    <div class="wrap merge-grid">
+      <div class="rise">
+        <p class="eyebrow"><span lang="pt-BR">Como se joga</span><span lang="en">How it plays</span></p>
+        <h2 id="merge-h"><span lang="pt-BR">Duas iguais viram uma melhor</span><span lang="en">Two of a kind make a better one</span></h2>
+        <p class="lead" lang="pt-BR">Junte duas bolas de treino gastas e sai uma bola de treino. Continue combinando e a mesma cadeia chega à bola dourada. Com camisas, chuteiras e troféus funciona igual.</p>
+        <p class="lead" lang="en">Put two worn practice balls together and you get a training ball. Keep merging and the same chain reaches the golden match ball. Shirts, boots and trophies work the same way.</p>
+
+        <div class="ladder" aria-hidden="true">
+          <img style="--t:1" src="./img/ball-1.webp" width="220" height="220" loading="lazy" alt="">
+          <img style="--t:2" src="./img/ball-2.webp" width="220" height="220" loading="lazy" alt="">
+          <img style="--t:3" src="./img/ball-3.webp" width="220" height="220" loading="lazy" alt="">
+          <img style="--t:4" src="./img/ball-4.webp" width="220" height="220" loading="lazy" alt="">
+          <img style="--t:5" src="./img/ball-5.webp" width="220" height="220" loading="lazy" alt="">
+          <img style="--t:6" src="./img/ball-6.webp" width="220" height="220" loading="lazy" alt="">
+          <img style="--t:7" src="./img/ball-7.webp" width="220" height="220" loading="lazy" alt="">
+          <img style="--t:8" src="./img/ball-8.webp" width="220" height="220" loading="lazy" alt="">
+          <img style="--t:9" src="./img/ball-9.webp" width="220" height="220" loading="lazy" alt="">
+          <img style="--t:10" src="./img/ball-10.webp" width="220" height="220" loading="lazy" alt="">
+        </div>
+        <p class="ladder-note">
+          <span lang="pt-BR">Bola de Treino Gasta</span><span lang="en">Worn Practice Ball</span>
+          <span lang="pt-BR">10 níveis →</span><span lang="en">10 tiers →</span>
+        </p>
+      </div>
+
+      <div class="phone rise">
+        <!-- 16/12/2026: o tabuleiro sendo jogado, gravado do simulador. Sem
+             autoplay no HTML: o JS toca so quando a secao entra na tela e so
+             para quem nao pediu movimento reduzido; os outros veem o poster. -->
+        <video id="clip" src="./img/board.mp4" poster="./img/board-pt.webp" muted loop playsinline preload="none" width="600" height="1304" aria-label="Tabuleiro do jogo: duas peças iguais se combinam em uma melhor / Game board: two matching pieces merge into a better one"></video>
+      </div>
+    </div>
+  </section>
+
+  <section class="cast" aria-labelledby="cast-h">
+    <div class="wrap">
+      <div class="rise">
+        <p class="eyebrow"><span lang="pt-BR">A vizinhança</span><span lang="en">The neighbourhood</span></p>
+        <h2 id="cast-h"><span lang="pt-BR">Doze pessoas esperando o Aurora voltar</span><span lang="en">Twelve people waiting for Aurora to come back</span></h2>
+        <p class="lead" lang="pt-BR">Cada pedido que você entrega é de alguém do bairro: o técnico, a torcedora, o locutor da rádio, o churrasqueiro do jogo de domingo.</p>
+        <p class="lead" lang="en">Every order you fill belongs to someone on the block: the coach, the fan, the radio announcer, the man who runs the Sunday barbecue.</p>
+      </div>
+
+      <div class="cast-grid">
+        <figure class="npc"><img src="./img/npc-01.webp" width="420" height="420" loading="lazy" alt=""><figcaption><b>Jotta</b><span lang="pt-BR">torcedor</span><span lang="en">fan</span></figcaption></figure>
+        <figure class="npc"><img src="./img/npc-02.webp" width="420" height="420" loading="lazy" alt=""><figcaption><b>Rosa Torres</b><span lang="pt-BR">torcedora</span><span lang="en">fan</span></figcaption></figure>
+        <figure class="npc"><img src="./img/npc-03.webp" width="420" height="420" loading="lazy" alt=""><figcaption><b>Zé Velho</b><span lang="pt-BR">técnico</span><span lang="en">coach</span></figcaption></figure>
+        <figure class="npc"><img src="./img/npc-04.webp" width="420" height="420" loading="lazy" alt=""><figcaption><b>Dr. Aloísio</b><span lang="pt-BR">presidente</span><span lang="en">chairman</span></figcaption></figure>
+        <figure class="npc"><img src="./img/npc-05.webp" width="420" height="420" loading="lazy" alt=""><figcaption><b>Vavá</b><span lang="pt-BR">olheiro</span><span lang="en">scout</span></figcaption></figure>
+        <figure class="npc"><img src="./img/npc-06.webp" width="420" height="420" loading="lazy" alt=""><figcaption><b>Carla Ferreira</b><span lang="pt-BR">jornalista</span><span lang="en">reporter</span></figcaption></figure>
+        <figure class="npc"><img src="./img/npc-07.webp" width="420" height="420" loading="lazy" alt=""><figcaption><b>Seu Zeca</b><span lang="pt-BR">churrasqueiro</span><span lang="en">barbecue man</span></figcaption></figure>
+        <figure class="npc"><img src="./img/npc-08.webp" width="420" height="420" loading="lazy" alt=""><figcaption><b>Doidão</b><span lang="pt-BR">locutor de rádio</span><span lang="en">radio announcer</span></figcaption></figure>
+        <figure class="npc"><img src="./img/npc-09.webp" width="420" height="420" loading="lazy" alt=""><figcaption><b>Seu Milton</b><span lang="pt-BR">torcedor antigo</span><span lang="en">lifelong fan</span></figcaption></figure>
+        <figure class="npc"><img src="./img/npc-10.webp" width="420" height="420" loading="lazy" alt=""><figcaption><b>Dra. Renata</b><span lang="pt-BR">fisioterapeuta</span><span lang="en">physio</span></figcaption></figure>
+        <figure class="npc"><img src="./img/npc-11.webp" width="420" height="420" loading="lazy" alt=""><figcaption><b>Dona Vânia</b><span lang="pt-BR">mãe de jogador</span><span lang="en">player's mum</span></figcaption></figure>
+        <figure class="npc"><img src="./img/npc-12.webp" width="420" height="420" loading="lazy" alt=""><figcaption><b>Rasta</b><span lang="pt-BR">torcida organizada</span><span lang="en">supporters' club</span></figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="journey" aria-labelledby="journey-h">
+    <div class="wrap">
+      <div class="rise">
+        <p class="eyebrow"><span lang="pt-BR">A jornada</span><span lang="en">The journey</span></p>
+        <h2 id="journey-h"><span lang="pt-BR">Da várzea até a Libertadores</span><span lang="en">From the dirt pitch to the Libertadores</span></h2>
+      </div>
+      <div class="ba">
+        <figure><img src="./img/varzea.webp" width="800" height="600" loading="lazy" alt="Campinho de terra com trave velha"><figcaption><span lang="pt-BR">Onde começa</span><span lang="en">Where it starts</span></figcaption></figure>
+        <figure><img src="./img/estadio.webp" width="800" height="600" loading="lazy" alt="Estádio lotado à noite, torcida de braços erguidos"><figcaption><span lang="pt-BR">Onde você chega</span><span lang="en">Where you end up</span></figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="close" id="android" aria-labelledby="close-h">
+    <div class="wrap">
+      <img class="trophy" src="./img/trophy.webp" width="300" height="300" loading="lazy" alt="">
+      <h2 id="close-h"><span lang="pt-BR">Bora reconstruir</span><span lang="en">Let's rebuild</span></h2>
+      <p class="lead" lang="pt-BR">No iPhone o jogo já está na App Store.</p>
+      <p class="lead" lang="en">On iPhone the game is already on the App Store.</p>
+      <div class="cta-row">
+        <a class="btn btn-gold" href="https://apps.apple.com/app/id6794008299" rel="noopener" data-track="close">
+          <small>iPhone</small>
+          <span lang="pt-BR">Jogar agora</span><span lang="en">Play now</span>
+        </a>
+      </div>
+      <!-- 16/12/2026: o bloco de Android era uma secao com dois passos. Teste
+           fechado depende de alguem incluir o testador a mao; virou uma linha. -->
+      <p class="android-line" lang="pt-BR">Android: em teste fechado no Google Play. Para entrar, escreva para <a href="mailto:felipe.teo087@gmail.com?subject=Quero%20testar%20o%20Samba%20Rising%20no%20Android">felipe.teo087@gmail.com</a> a partir do e-mail que você usa na Play Store.</p>
+      <p class="android-line" lang="en">Android: in closed testing on Google Play. To join, write to <a href="mailto:felipe.teo087@gmail.com?subject=Samba%20Rising%20Android%20test">felipe.teo087@gmail.com</a> from the email you use on the Play Store.</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>Samba Rising: Merge &amp; Football</p>
+    <a href="./privacy.html"><span lang="pt-BR">Política de Privacidade</span><span lang="en">Privacy Policy</span></a>
+    <a href="./terms.html"><span lang="pt-BR">Termos de Uso</span><span lang="en">Terms of Use</span></a>
+    <a href="mailto:felipe.teo087@gmail.com">felipe.teo087@gmail.com</a>
+  </div>
+</footer>
+
+<dialog id="trailer" aria-label="Abertura / Opening">
+  <video src="./img/intro.mp4" poster="./img/beat-01.webp" controls playsinline preload="none" width="540" height="960"></video>
+  <button class="x" type="button" id="close-trailer" aria-label="Fechar / Close">✕</button>
+</dialog>
+
+<script>
+  (function () {
+    var root = document.documentElement;
+    // Idioma: ?lang= na URL (link compartilhavel), senao o do navegador.
+    var asked = new URLSearchParams(location.search).get("lang");
+    var description = document.querySelector('meta[name="description"]');
+    var descriptionPt = description.content;
+    function setLang(lang) {
+      root.lang = lang;
+      description.content = lang === "en" ? description.dataset.en : descriptionPt;
+    }
+    setLang(/^pt/i.test(asked || navigator.language || "pt-BR") ? "pt-BR" : "en");
+    document.getElementById("lang-toggle").addEventListener("click", function () {
+      setLang(root.lang === "en" ? "pt-BR" : "en");
+      history.replaceState(null, "", "?lang=" + (root.lang === "en" ? "en" : "pt") + location.hash);
+    });
+
+    // Contador (16/12/2026). A loja mostrava 718 impressoes e 5 downloads e o
+    // site nao media nada. Dois eventos no mesmo PostHog do jogo (UE), mesmo
+    // formato do /batch/ de src/engine/analytics.ts: site_view e
+    // site_store_click. Sem cookie e sem armazenamento: o id e sorteado a cada
+    // visita e nao liga uma visita a outra. Quem pede para nao ser rastreado
+    // (DNT ou GPC) nao e contado. Descrito em privacy.html.
+    var PH_KEY = "phc_vMeDZqzgvisabQ7ZZ7zQykdLsnwwHXCEkDwyETpdV5ri";
+    var visit = "site-" + Math.random().toString(36).slice(2);
+    function track(event, props) {
+      if (navigator.doNotTrack === "1" || navigator.globalPrivacyControl) return;
+      var properties = { $process_person_profile: false, distinct_id: visit, lang: root.lang, referrer: document.referrer, page: location.host + location.pathname };
+      for (var k in props) properties[k] = props[k];
+      fetch("https://eu.i.posthog.com/batch/", {
+        method: "POST", keepalive: true, headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ api_key: PH_KEY, batch: [{ event: event, distinct_id: visit, properties: properties }] })
+      }).catch(function () { /* contador fora do ar nao pode quebrar a pagina */ });
+    }
+    track("site_view");
+    document.querySelectorAll("[data-track]").forEach(function (link) {
+      link.addEventListener("click", function () { track("site_store_click", { place: link.dataset.track }); });
+    });
+
+    var clip = document.getElementById("clip");
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches && "IntersectionObserver" in window) {
+      new IntersectionObserver(function (entries) {
+        if (entries[0].isIntersecting) clip.play().catch(function () { /* fica o poster */ });
+        else clip.pause();
+      }, { threshold: 0.4 }).observe(clip);
+    }
+
+    var dialog = document.getElementById("trailer");
+    var video = dialog.querySelector("video");
+    document.getElementById("play").addEventListener("click", function () {
+      dialog.showModal();
+      video.play().catch(function () { /* autoplay bloqueado: os controles ficam visiveis */ });
+    });
+    document.getElementById("close-trailer").addEventListener("click", function () { dialog.close(); });
+    dialog.addEventListener("click", function (event) { if (event.target === dialog) dialog.close(); });
+    dialog.addEventListener("close", function () { video.pause(); });
+  })();
+</script>
 </body>
 </html>
